@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply font-body text-ink bg-paper antialiased;
+}
+
+/* Subtle paper grain — keeps flat color fields from feeling too flat/AI-default */
+.grain {
+  position: relative;
+}
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Gentle suspended-artwork bob — used on the hero's framed canvas so it
+   reads as hanging rather than pasted onto the page. Kept slow and small
+   so it doesn't compete with the tilt-on-hover effect underneath it. */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float {
+  animation: float 6.5s ease-in-out infinite;
+}
+
+/* Soft shimmer sweep for small brass accents (eyebrow labels, dividers) */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.brass-shimmer {
+  background: linear-gradient(90deg, #A6863F 0%, #E8D9B0 50%, #A6863F 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+
+/* Intro curtain — two ink panels that hold center, then part to reveal
+   the page. See Preloader.jsx; kept in plain CSS since it needs to run
+   once, immediately, before any scroll-based triggers are relevant. */
+.preloader-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #121210;
+  transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+.preloader-panel-left { left: 0; }
+.preloader-panel-right { right: 0; }
+.preloader-exit .preloader-panel-left { transform: translateX(-100%); }
+.preloader-exit .preloader-panel-right { transform: translateX(100%); }
+
+.preloader-content {
+  transition: opacity 350ms ease-out;
+}
+.preloader-exit .preloader-content {
+  opacity: 0;
+}
+
+@keyframes preloader-letter-in {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.preloader-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: preloader-letter-in 0.6s ease-out forwards;
+}
+
+@keyframes preloader-bar-grow {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.preloader-bar {
+  width: 0%;
+  animation: preloader-bar-grow 1.35s ease-in-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
